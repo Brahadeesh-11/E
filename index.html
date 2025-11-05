@@ -1,0 +1,60 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>TODO App</title>
+  <style>
+    body{font-family: Arial; margin: 2rem;}
+    .todo{border:1px solid #ddd;padding:8px;margin:8px 0;}
+  </style>
+</head>
+<body>
+  <h1>My TODOs</h1>
+  <form id="createForm">
+    <input id="title" placeholder="Title" required />
+    <input id="desc" placeholder="Description" />
+    <button>Create</button>
+  </form>
+  <div id="list"></div>
+
+<script>
+const api = '/api/todos/';
+async function load(){
+  const res = await fetch(api);
+  const data = await res.json();
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+  data.forEach(t => {
+    const el = document.createElement('div');
+    el.className = 'todo';
+    el.innerHTML = `<strong>${t.title}</strong> - ${t.description || ''} 
+      <br> Completed: ${t.completed}
+      <br><button onclick='toggle(${t.id},${t.completed})'>Toggle</button>
+      <button onclick='del(${t.id})'>Delete</button>`;
+    list.appendChild(el);
+  });
+}
+async function create(ev){
+  ev.preventDefault();
+  const title = document.getElementById('title').value;
+  const desc  = document.getElementById('desc').value;
+  await fetch(api, {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({title, description:desc})
+  });
+  document.getElementById('createForm').reset();
+  load();
+}
+async function toggle(id, cur){
+  await fetch(api + id + '/', {method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({completed: !cur})});
+  load();
+}
+async function del(id){
+  await fetch(api + id + '/', {method:'DELETE'});
+  load();
+}
+document.getElementById('createForm').addEventListener('submit', create);
+load();
+</script>
+</body>
+</html>

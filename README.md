@@ -1,0 +1,10 @@
+asgiref==3.10.0
+dataclasses==0.6
+Django==5.2.7
+djangorestframework==3.16.1
+djongo==1.2.31
+dnspython==2.8.0
+pymongo==4.15.3
+pytz==2025.2
+sqlparse==0.5.3
+tzdata==2025.2
